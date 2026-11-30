@@ -5,7 +5,9 @@ var loss = false
 var win = false
 var STICK_DEADZONE : float = 0.2
 var direction : Vector2
-var difficulty_modifier : int = 0
+var level_difficulty : int = 0
+var player_difficulty : int = 0
+var difficulty_modifier : int = level_difficulty + player_difficulty
 signal level_begin
 signal level_end
 signal marble_entering_chain
