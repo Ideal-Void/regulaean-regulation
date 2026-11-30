@@ -4,6 +4,7 @@
 # plugins
 addons/godot-git-plugin/*
 addons/plugin_updater/*
+addons/godotsteam/*
 
 # exports
 exports/*
