@@ -9,17 +9,16 @@ var speedup = 0.0
 
 func get_adjacent_marble_color(marb : PathFollow2D, side : String):
 	var fb
-	if side == "front":
+	if side == "fwd":
 		fb = 1
-	elif side == "back":
+	elif side == "bck":
 		fb = -1
 	else:
 		fb = 0
-	chain[marb.get_child(0).chain_index-fb].get_child(0).color
 	return chain[marb.get_child(0).chain_index-fb].get_child(0).color
 
 func detect_color_match(marb : PathFollow2D, side : String):
-	if get_adjacent_marble_color(marb, "front") and get_adjacent_marble_color(marb, "back"):
+	if get_adjacent_marble_color(marb, side) == marb.get_child(0).color:
 		return true
 	else:
 		return false
@@ -63,7 +62,7 @@ func _sync_chain() -> void:
 	for marb in range(1, chain.size()):
 		chain[marb].progress = lead_progress - spacing * marb
 
-func _on_entering_chain(roller: Marble, flyer: Marble):
+func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 	flyer.state = "rolling"
 	var newmarb := PathFollow2D.new()
 	newmarb.loop = false
@@ -73,17 +72,21 @@ func _on_entering_chain(roller: Marble, flyer: Marble):
 	flyer.global_position = newmarb.global_position
 	flyer.global_rotation = newmarb.global_rotation
 	var insert_index = roller.chain_index
-	if insert_index < chain.size():
-		newmarb.progress = chain[insert_index].progress
-		if insert_index < chain.size()/2: # the chain will bump forward if shot in the front half, backward if back
-			for i in range(insert_index): 
-				chain[i].progress += spacing
-	else: # adds to the very back of the line
-		newmarb.progress = chain.back().progress - spacing
-	chain.insert(insert_index, newmarb)
+	if side == "back": # the chain will bump forward if collision is detected on front half of marble
+		chain.insert(insert_index+1, newmarb)
+		newmarb.progress = chain[insert_index+1].progress
+	else:
+		chain.insert(insert_index, newmarb)
+		newmarb.progress = chain[insert_index+1].progress + 64
+		for i in range(insert_index):
+			chain[i].progress += spacing
 	for i in range(chain.size()):
 		chain[i].get_child(0).chain_index = i
-	if get_adjacent_marble_color(newmarb, "front") == flyer.color or get_adjacent_marble_color(newmarb, "back") == flyer.color:
+	if flyer.chain_index == 0 and detect_color_match(newmarb, "bck"):
+		flyer.snd_hit_good.play()
+	elif flyer.chain_index == chain.size() and detect_color_match(newmarb, "fwd"):
+		flyer.snd_hit_good.play()
+	if detect_color_match(newmarb, "fwd") or detect_color_match(newmarb, "bck"):
 		flyer.snd_hit_good.play()
 	else:
 		flyer.snd_hit_bad.play()

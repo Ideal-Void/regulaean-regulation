@@ -5,20 +5,24 @@
 [ext_resource type="AudioStream" uid="uid://dorn2cwtbiofq" path="res://assets/sounds/collide_spheres_shot.ogg" id="3_jmcsv"]
 [ext_resource type="AudioStream" uid="uid://c7ox00ikt5uqx" path="res://assets/sounds/collide_spheres_shot_bad.ogg" id="4_q8mev"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_c17ed"]
-radius = 33.0
-
-[node name="marble" type="Area2D" unique_id=1710617453]
+[node name="marble" type="Node2D" unique_id=228378888]
 script = ExtResource("1_bj782")
 
 [node name="sprite" type="Sprite2D" parent="." unique_id=2082752956]
 texture = ExtResource("1_il0lc")
 
-[node name="hitbox" type="CollisionShape2D" parent="." unique_id=1071293295]
-shape = SubResource("CircleShape2D_c17ed")
-
 [node name="visible" type="VisibleOnScreenNotifier2D" parent="." unique_id=1190214409]
 rect = Rect2(-33, -33, 66, 66)
+
+[node name="front" type="Area2D" parent="." unique_id=1515910937]
+
+[node name="fronthitbox" type="CollisionPolygon2D" parent="front" unique_id=1975192298]
+polygon = PackedVector2Array(0, -24, 16, -16, 24, 0, 16, 16, 0, 24)
+
+[node name="back" type="Area2D" parent="." unique_id=1725334723]
+
+[node name="backhitbox" type="CollisionPolygon2D" parent="back" unique_id=285211809]
+polygon = PackedVector2Array(0, -24, 0, 24, -16, 16, -24, 0, -16, -16)
 
 [node name="goodhit" type="AudioStreamPlayer2D" parent="." unique_id=386154923]
 stream = ExtResource("3_jmcsv")
@@ -26,5 +30,6 @@ stream = ExtResource("3_jmcsv")
 [node name="badhit" type="AudioStreamPlayer2D" parent="." unique_id=631222760]
 stream = ExtResource("4_q8mev")
 
-[connection signal="area_entered" from="." to="." method="_on_area_entered"]
 [connection signal="screen_exited" from="visible" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]
+[connection signal="area_entered" from="front" to="." method="_on_front_area_entered"]
+[connection signal="area_entered" from="back" to="." method="_on_back_area_entered"]
