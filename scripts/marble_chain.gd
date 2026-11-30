@@ -8,14 +8,16 @@ var speedup = 0.0
 @onready var chain : Array[PathFollow2D] = []
 
 func get_adjacent_marble_color(marb : PathFollow2D, side : String):
-	var fb
+	var fb = 0
 	if side == "fwd":
 		fb = 1
 	elif side == "bck":
 		fb = -1
+	var idx = marb.get_child(0).chain_index-fb
+	if idx >= chain.size() or idx < 0:
+		return "unset"
 	else:
-		fb = 0
-	return chain[marb.get_child(0).chain_index-fb].get_child(0).color
+		return chain[idx].get_child(0).color
 
 func detect_color_match(marb : PathFollow2D, side : String):
 	if get_adjacent_marble_color(marb, side) == marb.get_child(0).color:
@@ -88,14 +90,7 @@ func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 	for i in range(chain.size()):
 		chain[i].get_child(0).chain_index = i
 	# determine which hitsound to play
-	# i wish it were more convenient to check all these elifs in a single if
-	# without running into an error because of the indedx being out of bounds
-	# but if there is, i haven't found it yet
-	if flyer.chain_index == 0 and detect_color_match(newmarb, "bck"):
-		flyer.snd_hit_good.play()
-	elif flyer.chain_index == chain.size() and detect_color_match(newmarb, "fwd"):
-		flyer.snd_hit_good.play()
-	elif detect_color_match(newmarb, "fwd") or detect_color_match(newmarb, "bck"):
+	if detect_color_match(newmarb, "fwd") or detect_color_match(newmarb, "bck"):
 		flyer.snd_hit_good.play()
 	else:
 		flyer.snd_hit_bad.play()
