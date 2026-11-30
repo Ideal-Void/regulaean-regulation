@@ -7,6 +7,23 @@ var speedup = 0.0
 @onready var marble : PackedScene = preload("res://scenes/marble.tscn")
 @onready var chain : Array[PathFollow2D] = []
 
+func get_adjacent_marble_color(marb : PathFollow2D, side : String):
+	var fb
+	if side == "front":
+		fb = 1
+	elif side == "back":
+		fb = -1
+	else:
+		fb = 0
+	chain[marb.get_child(0).chain_index-fb].get_child(0).color
+	return chain[marb.get_child(0).chain_index-fb].get_child(0).color
+
+func detect_color_match(marb : PathFollow2D, side : String):
+	if get_adjacent_marble_color(marb, "front") and get_adjacent_marble_color(marb, "back"):
+		return true
+	else:
+		return false
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	Game.level_end.connect(_on_level_end)
@@ -66,7 +83,10 @@ func _on_entering_chain(roller: Marble, flyer: Marble):
 	chain.insert(insert_index, newmarb)
 	for i in range(chain.size()):
 		chain[i].get_child(0).chain_index = i
-	flyer.snd_hit_good.play()
+	if get_adjacent_marble_color(newmarb, "front") == flyer.color or get_adjacent_marble_color(newmarb, "back") == flyer.color:
+		flyer.snd_hit_good.play()
+	else:
+		flyer.snd_hit_bad.play()
 	flyer.finished.emit()
 
 func _on_level_end(type : String):

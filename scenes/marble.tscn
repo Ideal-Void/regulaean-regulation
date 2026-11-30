@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://du4ot2ojjmufl" path="res://scripts/marble.gd" id="1_bj782"]
 [ext_resource type="Texture2D" uid="uid://00mne6ka2qic" path="res://assets/sprites/marble.png" id="1_il0lc"]
 [ext_resource type="AudioStream" uid="uid://dorn2cwtbiofq" path="res://assets/sounds/collide_spheres_shot.ogg" id="3_jmcsv"]
+[ext_resource type="AudioStream" uid="uid://c7ox00ikt5uqx" path="res://assets/sounds/collide_spheres_shot_bad.ogg" id="4_q8mev"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_c17ed"]
 radius = 33.0
@@ -21,6 +22,9 @@ rect = Rect2(-33, -33, 66, 66)
 
 [node name="goodhit" type="AudioStreamPlayer2D" parent="." unique_id=386154923]
 stream = ExtResource("3_jmcsv")
+
+[node name="badhit" type="AudioStreamPlayer2D" parent="." unique_id=631222760]
+stream = ExtResource("4_q8mev")
 
 [connection signal="area_entered" from="." to="." method="_on_area_entered"]
 [connection signal="screen_exited" from="visible" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]
