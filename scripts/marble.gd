@@ -2,6 +2,8 @@ extends Area2D
 class_name Marble
 
 @onready var sprite: Sprite2D = $sprite
+@onready var snd_hit_good = $goodhit
+#@onready var snd_hit_bad = $badhit
 @export var color : String = "unset"
 @export var state : String = "unset"
 const colors : Array = ["red", "green", "blue", "cyan", "magenta", "yellow", "white", "black"]

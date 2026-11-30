@@ -66,6 +66,7 @@ func _on_entering_chain(roller: Marble, flyer: Marble):
 	chain.insert(insert_index, newmarb)
 	for i in range(chain.size()):
 		chain[i].get_child(0).chain_index = i
+	flyer.snd_hit_good.play()
 	flyer.finished.emit()
 
 func _on_level_end(type : String):
