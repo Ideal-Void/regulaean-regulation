@@ -19,15 +19,16 @@ func _ready() -> void:
 func shoot():
 	if can_shoot:
 		can_shoot = false
-		loaded.visible = false
-		var m = marble.instantiate()
-		m.color = loaded.color
-		m.state = "flying"
-		m.set_speed(1000 if not speedshot else 1500)
-		m.finished.connect(reload)
-		owner.add_child(m)
+		loaded.visible = false # fakes the appearance of shooting the marble by hiding the one in the launcher and spawning a new one
+		var marb = marble.instantiate()
+		marb.color = loaded.color
+		marb.state = "flying"
+		if speedshot:
+			marb.set_speed(1500)
+		marb.finished.connect(reload)
+		owner.add_child(marb)
 		snd_shoot.play()
-		m.transform = loaded.global_transform
+		marb.transform = loaded.global_transform
 
 func swap():
 	var tmpcolor = loaded.color
@@ -45,12 +46,12 @@ func reload():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	if Game.controller_active:
-		# Get vector from right joystick
+		# get vector from joystick angle
 		Game.direction = Input.get_vector("player_left", "player_right", "player_up", "player_down")
 	else:
-		# Get vector from the center point to the mouse
+		# get vector from the angle between the shooter's centerpoint and  the mouse
 		Game.direction = get_global_mouse_position() - global_position
-	# Calculate angle and apply rotation to the object around the center
+	# calculate angle and apply rotation around the center
 	global_rotation = Game.direction.angle()
 	if Input.is_action_just_pressed("player_shoot"):
 		shoot()

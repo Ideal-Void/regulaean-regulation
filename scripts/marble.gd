@@ -11,8 +11,8 @@ class_name Marble
 @export var state : String = "unset"
 const colors : Array = ["red", "green", "blue", "cyan", "magenta", "yellow", "white", "black"]
 const states : Array = ["loaded", "backup", "flying", "rolling"]
-var max_colors = 3 + Game.difficulty_modifier
-var speed: int
+var max_colors = 3 + Game.difficulty_modifier # 1 less than the actual number, because indices start at 0
+var speed: int = 1000
 var chain_index = -1
 signal finished
 
@@ -20,16 +20,14 @@ func new_color():
 	return colors[randi_range(0,max_colors)]
 
 func set_color(col):
-	color = col
-	sprite.texture = load("res://assets/sprites/marble_" + col + ".png")
+	color = new_color() if color == "unset" else col
+	sprite.texture = load("res://assets/sprites/marble_" + color + ".png")
 
 func set_speed(shotspeed: int):
 	speed = shotspeed
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	if color == "unset":
-		color = new_color()
 	set_color(color)
 
 func _physics_process(delta):

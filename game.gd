@@ -17,12 +17,12 @@ func _ready():
 	pass
 
 func _input(event: InputEvent) -> void:
-	# Detect controller activation
+	# detects if a controller was just used
 	if (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and abs(event.axis_value) > STICK_DEADZONE):
 		controller_active = true
 	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
 		controller_active = false
 
-	# Block keyboard input while controller is active
+	# disabled kbm input while controller is active (e.g. blocks mouse cursor from aiming while spinning joystick)
 	if controller_active and event is InputEventKey:
 		get_viewport().set_input_as_handled()
