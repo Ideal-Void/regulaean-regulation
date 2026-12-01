@@ -26,6 +26,9 @@ func set_color(col):
 func set_speed(shotspeed: int):
 	speed = shotspeed
 
+func _to_string():
+	return "%d %s" % [chain_index, color]
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	set_color(color)
