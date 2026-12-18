@@ -8,6 +8,7 @@ var direction : Vector2
 var level_difficulty : int = 0
 var player_difficulty : int = 0
 var difficulty_modifier : int = level_difficulty + player_difficulty
+var chain : Array[PathFollow2D] = []
 signal level_begin
 signal level_end
 signal marble_entering_chain

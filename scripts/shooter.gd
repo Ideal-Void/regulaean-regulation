@@ -37,8 +37,15 @@ func swap():
 	snd_swap.play()
 
 func reload():
+	var colors_in_chain : Array[String]
+	for m in Game.chain:
+		var mcolor = m.get_child(0).color
+		if mcolor not in colors_in_chain:
+			colors_in_chain.append(m.get_child(0).color)
+	if backup.color not in colors_in_chain:
+		backup.set_color(colors_in_chain[randi_range(0,colors_in_chain.size()-1)])
 	loaded.set_color(backup.color)
-	backup.set_color(backup.new_color())
+	backup.set_color(colors_in_chain[randi_range(0,colors_in_chain.size()-1)])
 	loaded.visible = true
 	snd_reload.play()
 	can_shoot = true

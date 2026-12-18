@@ -5,7 +5,6 @@ var spacing = 64
 var slowdown_threshold : float = Game.difficulty_modifier + 4.0
 var speedup = 0.0
 @onready var marble : PackedScene = preload("res://scenes/marble.tscn")
-@onready var chain : Array[PathFollow2D] = []
 
 func get_adjacent_marble_color(marb : PathFollow2D, side : String):
 	var fb = 0
@@ -14,10 +13,10 @@ func get_adjacent_marble_color(marb : PathFollow2D, side : String):
 	elif side == "bck":
 		fb = -1
 	var idx = marb.get_child(0).chain_index-fb
-	if idx >= chain.size() or idx < 0:
+	if idx >= Game.chain.size() or idx < 0:
 		return "unset"
 	else:
-		return chain[idx].get_child(0).color
+		return Game.chain[idx].get_child(0).color
 
 func detect_color_match(marb : PathFollow2D, side : String):
 	if get_adjacent_marble_color(marb, side) == marb.get_child(0).color:
@@ -41,33 +40,33 @@ func _ready() -> void:
 		var marb = marble.instantiate()
 		var newmarb = tether_marble(marb, i)
 		newmarb.add_child(marb)
-		chain.append(newmarb)
+		Game.chain.append(newmarb)
 
 func _physics_process(delta: float) -> void:
-	if chain.is_empty():
+	if Game.chain.is_empty():
 		return
 	# lose if reaching the exit
-	if chain[0].progress_ratio == 1.0 and not Game.loss:
+	if Game.chain[0].progress_ratio == 1.0 and not Game.loss:
 		Game.level_end.emit("loss")
 	if Game.loss:
 		speedup += 0.01
-		chain[0].progress += (speed * delta) * (slowdown_threshold * speedup)
+		Game.chain[0].progress += (speed * delta) * (slowdown_threshold * speedup)
 		_sync_chain()
-		if chain[0].progress_ratio == 1.0:
-			chain.pop_front().queue_free()
+		if Game.chain[0].progress_ratio == 1.0:
+			Game.chain.pop_front().queue_free()
 	else:
-		var ratio_from_end: float = 1.0 - chain[0].progress_ratio
-		if chain[0].progress_ratio > (slowdown_threshold - 1.0) / slowdown_threshold:
-			chain[0].progress += (speed * delta) * (ratio_from_end * slowdown_threshold) + 0.1
+		var ratio_from_end: float = 1.0 - Game.chain[0].progress_ratio
+		if Game.chain[0].progress_ratio > (slowdown_threshold - 1.0) / slowdown_threshold:
+			Game.chain[0].progress += (speed * delta) * (ratio_from_end * slowdown_threshold) + 0.1
 		else:
-			chain[0].progress += (speed * delta)
+			Game.chain[0].progress += (speed * delta)
 		_sync_chain()
 
 # keep them all nicely stuck together
 func _sync_chain() -> void:
-	var lead_progress := chain[0].progress
-	for marb in range(1, chain.size()):
-		chain[marb].progress = lead_progress - spacing * marb
+	var lead_progress = Game.chain[0].progress
+	for marb in range(1, Game.chain.size()):
+		Game.chain[marb].progress = lead_progress - spacing * marb
 
 func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 	var newmarb = tether_marble(flyer, roller.chain_index)
@@ -78,20 +77,63 @@ func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 	# but no matter what arrangement of awaits i tried, it always came back a null instance
 	flyer.global_transform = newmarb.global_transform
 	var insert_index = roller.chain_index
-	if side == "back": # the chain will bump backward if collision is detected on the back half of the marble
-		chain.insert(insert_index+1, newmarb)
-		newmarb.progress = chain[insert_index+1].progress
-	else: # conversely, it will bump forward if collision is detected on front
-		chain.insert(insert_index, newmarb)
-		newmarb.progress = chain[insert_index+1].progress + 64
-		for marb in range(insert_index):
-			chain[marb].progress += spacing
 	# reindex all marbles
-	for i in range(chain.size()):
-		chain[i].get_child(0).chain_index = i
+	for i in range(Game.chain.size()):
+		Game.chain[i].get_child(0).chain_index = i
+	if side == "front": # the chain will bump forward if collision is detected on the front half of the marble
+		Game.chain.insert(insert_index+1, newmarb)
+		newmarb.progress = Game.chain[insert_index+1].progress
+	else: # conversely, it will bump forward if collision is detected on the back
+		Game.chain.insert(insert_index, newmarb)
+		newmarb.progress = Game.chain[insert_index+1].progress + 64
+		for marb in range(insert_index):
+			Game.chain[marb].progress += spacing
 	# determine which hitsound to play
-	if detect_color_match(newmarb, "fwd") or detect_color_match(newmarb, "bck"):
+	var front = detect_color_match(newmarb, "fwd")
+	var back = detect_color_match(newmarb, "bck")
+	if front or back:
 		flyer.snd_hit_good.play()
+		# match-3 logic!
+		var matching : Array = []
+		var matchingfront : Array[int] = []
+		var matchingback : Array[int] = []
+		var checknext : PathFollow2D = newmarb
+		# reindex all marbles
+		for i in range(Game.chain.size()):
+			Game.chain[i].get_child(0).chain_index = i
+		while checknext.get_child(0).color == flyer.color:
+			if checknext.get_child(0).chain_index+1 < Game.chain.size():
+				matchingback.append(checknext.get_child(0).chain_index)
+				checknext = Game.chain[checknext.get_child(0).chain_index+1]
+			else:
+				break
+		checknext = newmarb
+		while checknext.get_child(0).color == flyer.color:
+			if checknext.get_child(0).chain_index+1 > 0 and Game.chain.size() not in matchingfront:
+				matchingfront.append(checknext.get_child(0).chain_index)
+				checknext = Game.chain[checknext.get_child(0).chain_index-1]
+			else:
+				break
+		matchingback.pop_front()
+		matchingfront.reverse()
+		if matchingfront.size() > 1 and matchingfront[0] > matchingfront[1]:
+			matchingfront.pop_front()
+		matching = matchingfront + matchingback
+		if matching.size() >= 3:
+			if matching.size() >= 5:
+				Game.chain[0].get_child(0).snd_match_lrg.play()
+			elif matching.size() >= 4:
+				Game.chain[0].get_child(0).snd_match_med.play()
+			else:
+				Game.chain[0].get_child(0).snd_match_sml.play()
+			# remove all matched marbles
+			var remover = matching[0]
+			for i in matching:
+				Game.chain[remover].queue_free()
+				Game.chain.pop_at(remover)
+		# reindex all marbles
+		for i in range(Game.chain.size()):
+			Game.chain[i].get_child(0).chain_index = i
 	else:
 		flyer.snd_hit_bad.play()
 	flyer.finished.emit()

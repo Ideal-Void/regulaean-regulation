@@ -7,6 +7,9 @@ class_name Marble
 @onready var hitbox_back = $back/backhitbox
 @onready var snd_hit_good = $goodhit
 @onready var snd_hit_bad = $badhit
+@onready var snd_match_sml = $smallmatch
+@onready var snd_match_med = $mediummatch
+@onready var snd_match_lrg = $largematch
 @export var color : String = "unset"
 @export var state : String = "unset"
 const colors : Array = ["red", "green", "blue", "cyan", "magenta", "yellow", "white", "black"]
