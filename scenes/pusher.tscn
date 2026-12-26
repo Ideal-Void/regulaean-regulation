@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://bryvwq54wv260"]
+
+[ext_resource type="Script" uid="uid://cqh4s0la1baet" path="res://scripts/pusher.gd" id="1_d7ig7"]
+[ext_resource type="Texture2D" uid="uid://beobesspl8jcd" path="res://assets/sprites/marble_pusher.png" id="2_83pws"]
+[ext_resource type="AudioStream" uid="uid://dorn2cwtbiofq" path="res://assets/sounds/collide_spheres_shot.ogg" id="3_l04if"]
+[ext_resource type="AudioStream" uid="uid://c7ox00ikt5uqx" path="res://assets/sounds/collide_spheres_shot_bad.ogg" id="4_ebg66"]
+[ext_resource type="AudioStream" uid="uid://dxyafxsyqetkh" path="res://assets/sounds/collapse_1.ogg" id="5_aaxcu"]
+[ext_resource type="AudioStream" uid="uid://djdfhqiig384p" path="res://assets/sounds/collapse_2.ogg" id="6_wa2gc"]
+[ext_resource type="AudioStream" uid="uid://be5dyd00nf8y1" path="res://assets/sounds/collapse_3.ogg" id="7_mp8ea"]
+
+[node name="pusher" type="Node2D" unique_id=228378888]
+script = ExtResource("1_d7ig7")
+
+[node name="sprite" type="Sprite2D" parent="." unique_id=2082752956]
+texture = ExtResource("2_83pws")
+
+[node name="visible" type="VisibleOnScreenNotifier2D" parent="." unique_id=1190214409]
+rect = Rect2(-33, -33, 66, 66)
+
+[node name="front" type="Area2D" parent="." unique_id=1515910937]
+
+[node name="fronthitbox" type="CollisionPolygon2D" parent="front" unique_id=1975192298]
+polygon = PackedVector2Array(0, -24, 16, -16, 24, 0, 16, 16, 0, 24)
+
+[node name="back" type="Area2D" parent="." unique_id=1725334723]
+
+[node name="backhitbox" type="CollisionPolygon2D" parent="back" unique_id=285211809]
+polygon = PackedVector2Array(0, -24, 0, 24, -16, 16, -24, 0, -16, -16)
+
+[node name="goodhit" type="AudioStreamPlayer2D" parent="." unique_id=595521073]
+stream = ExtResource("3_l04if")
+
+[node name="badhit" type="AudioStreamPlayer2D" parent="." unique_id=1767053410]
+stream = ExtResource("4_ebg66")
+
+[node name="smallmatch" type="AudioStreamPlayer2D" parent="." unique_id=879108466]
+stream = ExtResource("5_aaxcu")
+
+[node name="mediummatch" type="AudioStreamPlayer2D" parent="." unique_id=757443209]
+stream = ExtResource("6_wa2gc")
+
+[node name="largematch" type="AudioStreamPlayer2D" parent="." unique_id=1360881933]
+stream = ExtResource("7_mp8ea")
+
+[connection signal="screen_exited" from="visible" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]
+[connection signal="area_entered" from="front" to="." method="_on_front_area_entered"]
+[connection signal="area_entered" from="back" to="." method="_on_back_area_entered"]

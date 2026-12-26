@@ -40,12 +40,13 @@ func reload():
 	var colors_in_chain : Array[String]
 	for m in Game.chain:
 		var mcolor = m.get_child(0).color
-		if mcolor not in colors_in_chain:
+		if mcolor not in colors_in_chain and mcolor != "pusher":
 			colors_in_chain.append(m.get_child(0).color)
-	if backup.color not in colors_in_chain:
+	if colors_in_chain.size() > 0:
+		if backup.color not in colors_in_chain:
+			backup.set_color(colors_in_chain[randi_range(0,colors_in_chain.size()-1)])
+		loaded.set_color(backup.color)
 		backup.set_color(colors_in_chain[randi_range(0,colors_in_chain.size()-1)])
-	loaded.set_color(backup.color)
-	backup.set_color(colors_in_chain[randi_range(0,colors_in_chain.size()-1)])
 	loaded.visible = true
 	snd_reload.play()
 	can_shoot = true
@@ -66,7 +67,12 @@ func _process(_delta: float) -> void:
 		swap()
 
 func _on_level_end(type):
+	# i might do something different eventually
 	if type == "loss":
+		can_shoot = false
+		loaded.visible = false
+		backup.visible = false
+	if type == "win":
 		can_shoot = false
 		loaded.visible = false
 		backup.visible = false

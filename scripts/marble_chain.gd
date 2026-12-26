@@ -5,6 +5,7 @@ var spacing = 64
 var slowdown_threshold : float = Game.difficulty_modifier + 4.0
 var speedup = 0.0
 @onready var marble : PackedScene = preload("res://scenes/marble.tscn")
+@onready var pusher : PackedScene = preload("res://scenes/pusher.tscn")
 
 func get_adjacent_marble_color(marb : PathFollow2D, side : String):
 	var fb = 0
@@ -41,6 +42,10 @@ func _ready() -> void:
 		var newmarb = tether_marble(marb, i)
 		newmarb.add_child(marb)
 		Game.chain.append(newmarb)
+	var push = pusher.instantiate()
+	var pushy = tether_marble(push, Game.chain.size())
+	pushy.add_child(push)
+	Game.chain.append(pushy)
 
 func _physics_process(delta: float) -> void:
 	if Game.chain.is_empty():
@@ -48,13 +53,18 @@ func _physics_process(delta: float) -> void:
 	# lose if reaching the exit
 	if Game.chain[0].progress_ratio == 1.0 and not Game.loss:
 		Game.level_end.emit("loss")
+	# win if all that's left is the pusher bug
+	if Game.chain[0].get_child(0).color == "pusher" and not Game.loss:
+		Game.level_end.emit("win")
+		Game.chain[0].queue_free()
+		Game.chain.pop_at(0)
 	if Game.loss:
 		speedup += 0.01
 		Game.chain[0].progress += (speed * delta) * (slowdown_threshold * speedup)
 		_sync_chain()
 		if Game.chain[0].progress_ratio == 1.0:
 			Game.chain.pop_front().queue_free()
-	else:
+	elif not Game.win:
 		var ratio_from_end: float = 1.0 - Game.chain[0].progress_ratio
 		if Game.chain[0].progress_ratio > (slowdown_threshold - 1.0) / slowdown_threshold:
 			Game.chain[0].progress += (speed * delta) * (ratio_from_end * slowdown_threshold) + 0.1
@@ -126,11 +136,11 @@ func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 				Game.chain[remover].queue_free()
 				Game.chain.pop_at(remover)
 			if matching.size() >= 5:
-				Game.chain[0].get_child(0).snd_match_lrg.play()
+				Game.chain[-1].get_child(0).snd_match_lrg.play()
 			elif matching.size() >= 4:
-				Game.chain[0].get_child(0).snd_match_med.play()
+				Game.chain[-1].get_child(0).snd_match_med.play()
 			else:
-				Game.chain[0].get_child(0).snd_match_sml.play()
+				Game.chain[-1].get_child(0).snd_match_sml.play()
 		# reindex all marbles
 		for i in range(Game.chain.size()):
 			Game.chain[i].get_child(0).chain_index = i

@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://cev76i1if3psi" path="res://scenes/spawner.tscn" id="1_w8frs"]
 [ext_resource type="PackedScene" uid="uid://cndx06x6kgcmb" path="res://scenes/exit.tscn" id="2_mx8sn"]
 [ext_resource type="Script" uid="uid://bki56duhdtbdi" path="res://scripts/marble_chain.gd" id="2_ppgk2"]
+[ext_resource type="Script" uid="uid://br2ffkvibitvt" path="res://scripts/levelsplashtext.gd" id="5_ppgk2"]
+[ext_resource type="AudioStream" uid="uid://cki1u3q0bv8m6" path="res://assets/sounds/spawn_gem_1.ogg" id="6_2r41h"]
 
 [sub_resource type="Curve2D" id="Curve2D_rd3vj"]
 resource_name = "pathcurve"
@@ -35,3 +37,21 @@ offset_bottom = 40.0
 
 [node name="shooter" parent="." unique_id=249658188 instance=ExtResource("1_2q6dc")]
 position = Vector2(640, 360)
+
+[node name="Container" type="Control" parent="." unique_id=1084004749]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 611.0
+offset_top = 269.0
+offset_right = 651.0
+offset_bottom = 309.0
+
+[node name="Label" type="Label" parent="Container" unique_id=1787597493]
+layout_mode = 0
+offset_right = 71.0
+offset_bottom = 23.0
+text = "YOU WIN"
+script = ExtResource("5_ppgk2")
+
+[node name="bugpop" type="AudioStreamPlayer2D" parent="Container/Label" unique_id=670319646]
+stream = ExtResource("6_2r41h")
