@@ -1,6 +1,7 @@
 extends Label
 
 @onready var snd_pusher_pop = $bugpop
+@onready var snd_spheres_roll = $spheroll
 var playing = true
 
 # Called when the node enters the scene tree for the first time.
@@ -19,5 +20,8 @@ func _process(_delta: float) -> void:
 	elif Game.loss:
 		visible = true
 		text = "YOU LOSE"
+		if playing:
+			snd_spheres_roll.play()
+			playing = false
 	else:
 		visible = false
