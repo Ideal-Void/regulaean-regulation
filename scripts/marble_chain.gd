@@ -109,7 +109,7 @@ func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 				break
 		checknext = newmarb
 		while checknext.get_child(0).color == flyer.color:
-			if checknext.get_child(0).chain_index+1 > 0 and Game.chain.size() not in matchingfront:
+			if checknext.get_child(0).chain_index+1 > 0 and Game.chain.size()-1 not in matchingfront:
 				matchingfront.append(checknext.get_child(0).chain_index)
 				checknext = Game.chain[checknext.get_child(0).chain_index-1]
 			else:
