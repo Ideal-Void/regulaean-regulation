@@ -120,17 +120,17 @@ func _on_entering_chain(roller: Marble, flyer: Marble, side: String):
 			matchingfront.pop_front()
 		matching = matchingfront + matchingback
 		if matching.size() >= 3:
+			# remove all matched marbles
+			var remover = matching[0]
+			for i in matching:
+				Game.chain[remover].queue_free()
+				Game.chain.pop_at(remover)
 			if matching.size() >= 5:
 				Game.chain[0].get_child(0).snd_match_lrg.play()
 			elif matching.size() >= 4:
 				Game.chain[0].get_child(0).snd_match_med.play()
 			else:
 				Game.chain[0].get_child(0).snd_match_sml.play()
-			# remove all matched marbles
-			var remover = matching[0]
-			for i in matching:
-				Game.chain[remover].queue_free()
-				Game.chain.pop_at(remover)
 		# reindex all marbles
 		for i in range(Game.chain.size()):
 			Game.chain[i].get_child(0).chain_index = i
