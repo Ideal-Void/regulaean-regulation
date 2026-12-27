@@ -15,3 +15,5 @@ However, a GitHub repository isn't exactly a commercial operation, is it?
 > *This game is licensed under GNU GPL v3. Fork and modify to your heart's content, as long as you make your version GPL-3 as well. See [`LICENSE.md`](LICENSE.md) for more information.*
 
 > *This game is created in the Godot engine. Godot is licensed under the MIT license. Please refer to [Godot's repository](https://github.com/godotengine/godot) for information.*
+
+> *No form of intelligence was used during the creation of this game, artificial or otherwise. See [`AGENTS.md`](AGENTS.md) for more information.*
